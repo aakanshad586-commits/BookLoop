@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="600" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E293B"/>
+      <stop offset="100%" stop-color="#334155"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="260" rx="18" fill="url(#bg)"/>
+  <circle cx="520" cy="40" r="95" fill="rgba(255,255,255,0.05)"/>
+  <circle cx="80" cy="240" r="110" fill="rgba(255,255,255,0.04)"/>
+  <rect x="36" y="38" width="136" height="28" rx="14" fill="rgba(255,255,255,0.15)"/>
+  <text x="52" y="57" fill="#2DD4BF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">CALCULATOR</text>
+  <text x="36" y="114" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700">Casio fx-991EX ClassWiz</text>
+  <text x="36" y="148" fill="rgba(255,255,255,0.82)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="500">552 Scientific Functions</text>
+  <rect x="36" y="186" width="160" height="32" rx="8" fill="rgba(15,41,66,0.45)" stroke="rgba(255,255,255,0.2)"/>
+  <text x="52" y="207" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600">BookLoop Campus</text>
+  <rect x="448" y="58" width="94" height="142" rx="12" fill="rgba(255,255,255,0.14)" stroke="#2DD4BF" stroke-width="3"/>
+    <rect x="464" y="76" width="62" height="30" rx="5" fill="#2DD4BF" fill-opacity="0.3" stroke="#2DD4BF" stroke-width="2"/>
+    <circle cx="472" cy="128" r="6" fill="#2DD4BF"/><circle cx="495" cy="128" r="6" fill="#fff"/><circle cx="518" cy="128" r="6" fill="#fff"/>
+    <circle cx="472" cy="152" r="6" fill="#fff"/><circle cx="495" cy="152" r="6" fill="#fff"/><circle cx="518" cy="152" r="6" fill="#2DD4BF"/>
+    <circle cx="472" cy="176" r="6" fill="#fff"/><circle cx="495" cy="176" r="6" fill="#fff"/><circle cx="518" cy="176" r="6" fill="#fff"/>
+</svg>

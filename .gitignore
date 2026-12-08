@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+*.tsbuildinfo
+
+# Environment files (never commit secrets)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Logs & Editor
+logs/
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# Local backend runtime storage
+server/data/
+server/uploads/

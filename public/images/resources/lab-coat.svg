@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="600" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#115E59"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="260" rx="18" fill="url(#bg)"/>
+  <circle cx="520" cy="40" r="95" fill="rgba(255,255,255,0.05)"/>
+  <circle cx="80" cy="240" r="110" fill="rgba(255,255,255,0.04)"/>
+  <rect x="36" y="38" width="136" height="28" rx="14" fill="rgba(255,255,255,0.15)"/>
+  <text x="52" y="57" fill="#CCFBF1" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">LAB EQUIPMENT</text>
+  <text x="36" y="114" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700">Safety Lab Coat &amp; Goggles</text>
+  <text x="36" y="148" fill="rgba(255,255,255,0.82)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="500">Workshop &amp; Chemistry Gear</text>
+  <rect x="36" y="186" width="160" height="32" rx="8" fill="rgba(15,41,66,0.45)" stroke="rgba(255,255,255,0.2)"/>
+  <text x="52" y="207" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600">BookLoop Campus</text>
+  <path d="M478 72H514L508 110L538 166C542 174 536 184 526 184H466C456 184 450 174 454 166L484 110L478 72Z" fill="rgba(255,255,255,0.14)" stroke="#CCFBF1" stroke-width="3"/>
+  <path d="M466 154H526" stroke="#CCFBF1" stroke-width="3"/>
+</svg>

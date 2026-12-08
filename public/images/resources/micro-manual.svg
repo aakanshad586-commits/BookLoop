@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="600" y2="260" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="100%" stop-color="#1E40AF"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="260" rx="18" fill="url(#bg)"/>
+  <circle cx="520" cy="40" r="95" fill="rgba(255,255,255,0.05)"/>
+  <circle cx="80" cy="240" r="110" fill="rgba(255,255,255,0.04)"/>
+  <rect x="36" y="38" width="136" height="28" rx="14" fill="rgba(255,255,255,0.15)"/>
+  <text x="52" y="57" fill="#2DD4BF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12" font-weight="700" letter-spacing="1.2">LAB MANUAL</text>
+  <text x="36" y="114" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="24" font-weight="700">8051 Microcontroller Guide</text>
+  <text x="36" y="148" fill="rgba(255,255,255,0.82)" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" font-weight="500">Assembly &amp; Interfacing</text>
+  <rect x="36" y="186" width="160" height="32" rx="8" fill="rgba(15,41,66,0.45)" stroke="rgba(255,255,255,0.2)"/>
+  <text x="52" y="207" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="13" font-weight="600">BookLoop Campus</text>
+  <rect x="454" y="80" width="84" height="84" rx="12" fill="rgba(255,255,255,0.14)" stroke="#2DD4BF" stroke-width="3"/>
+    <rect x="476" y="102" width="40" height="40" rx="6" fill="#2DD4BF" fill-opacity="0.35" stroke="#2DD4BF" stroke-width="2"/>
+    <path d="M476 62V80M496 62V80M516 62V80M476 164V182M496 164V182M516 164V182M436 102H454M436 122H454M436 142H454M538 102H556M538 122H556M538 142H556" stroke="#2DD4BF" stroke-width="3" stroke-linecap="round"/>
+</svg>
