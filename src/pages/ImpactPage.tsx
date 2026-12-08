@@ -112,7 +112,11 @@ export function ImpactPage() {
             Distribution of listed resources across academic categories.
           </p>
 
-          <div className="h-72 w-full">
+          <div
+            role="region"
+            aria-label="Bar chart of resource counts by academic category"
+            className="h-72 w-full"
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryChartData} margin={{ top: 10, right: 16, left: 0, bottom: 24 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -129,6 +133,22 @@ export function ImpactPage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+          <table className="sr-only" aria-label="Popular categories data summary">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Resources</th>
+              </tr>
+            </thead>
+            <tbody>
+              {categoryChartData.map((row) => (
+                <tr key={row.category}>
+                  <td>{row.category}</td>
+                  <td>{row.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
 
         {/* Transparent Assumptions */}

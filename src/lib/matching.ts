@@ -204,17 +204,19 @@ export function getRecommendedResources(
   excludeUserId?: string,
   limit = 6,
 ): RecommendedResource[] {
+  const seenIds = new Set<string>();
+
   return resources
-    .filter((r) => !excludeUserId || r.owner_id !== excludeUserId)
+    .filter((r) => {
+      if (r.availability !== 'Available') return false;
+      if (excludeUserId && r.owner_id === excludeUserId) return false;
+      if (seenIds.has(r.id)) return false;
+      seenIds.add(r.id);
+      return true;
+    })
     .map((r) => scoreResourceMatch(r, criteria, profile))
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
-      if (a.resource.availability === 'Available' && b.resource.availability !== 'Available') {
-        return -1;
-      }
-      if (b.resource.availability === 'Available' && a.resource.availability !== 'Available') {
-        return 1;
-      }
       return (b.resource.owner_trust_score ?? 50) - (a.resource.owner_trust_score ?? 50);
     })
     .slice(0, limit);

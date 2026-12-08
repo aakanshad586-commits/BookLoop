@@ -45,6 +45,12 @@ export function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#0F2942] focus:text-white focus:text-sm focus:font-semibold"
+      >
+        Skip to main content
+      </a>
 
       {/* Main Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200">
@@ -107,8 +113,9 @@ export function Layout({ children }: { children: ReactNode }) {
                   <button
                     type="button"
                     onClick={() => setNotifOpen((v) => !v)}
-                    className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                     aria-label="Notifications"
+                    aria-expanded={notifOpen}
                   >
                     <Bell className="w-5 h-5" />
                     {unreadCount > 0 && (
@@ -197,8 +204,10 @@ export function Layout({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100"
+            className="lg:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             aria-label="Toggle Menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav"
           >
             {mobileOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -206,7 +215,11 @@ export function Layout({ children }: { children: ReactNode }) {
 
         {/* Mobile Drawer */}
         {mobileOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2">
+          <nav
+            id="mobile-nav"
+            aria-label="Mobile Navigation"
+            className="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-2"
+          >
             <NavLink to="/marketplace" className={navLinkClass} onClick={() => setMobileOpen(false)}>
               <Compass className="w-4 h-4" />
               Marketplace
@@ -278,12 +291,14 @@ export function Layout({ children }: { children: ReactNode }) {
                 </Link>
               </div>
             )}
-          </div>
+          </nav>
         )}
       </header>
 
       {/* Main Content */}
-      <main className="flex-1">{children}</main>
+      <main id="main-content" className="flex-1">
+        {children}
+      </main>
 
       {/* Footer */}
       <footer className="bg-[#0F2942] text-slate-300 border-t border-slate-800 mt-16">

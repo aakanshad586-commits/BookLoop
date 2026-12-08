@@ -9,99 +9,20 @@ import type {
   Transaction,
   TrustLog,
 } from '../types';
+import { apiRequest, getAuthToken, setAuthToken } from './apiClient';
+import { enrichRequests, enrichResources, enrichTransactions } from './enrich';
 import { isSupabaseConfigured, supabase } from './supabaseClient';
 import { validateRegistrationInput, validateResourceInput } from './validation';
 
-const AUTH_TOKEN_KEY = 'bookloop_auth_token';
-
-async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const token =
-    typeof localStorage !== 'undefined' ? localStorage.getItem(AUTH_TOKEN_KEY) : null;
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-    ...((options.headers as Record<string, string>) || {}),
-  };
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
-  }
-
-  const res = await fetch(path, { ...options, headers });
-  const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
-  if (!res.ok) {
-    throw new Error(data.error || `Request failed (${res.status})`);
-  }
-  return data;
+function uniqueIds(ids: Array<string | undefined | null>): string[] {
+  return Array.from(new Set(ids.filter((id): id is string => Boolean(id))));
 }
 
-function enrichResources(resources: Resource[], profiles: Profile[]): Resource[] {
-  const profileMap = new Map(profiles.map((p) => [p.id, p]));
-  return resources.map((r) => {
-    const owner = profileMap.get(r.owner_id);
-    return {
-      ...r,
-      owner_name: owner?.name ?? r.owner_name ?? 'Campus Student',
-      owner_trust_score: owner?.trust_score ?? r.owner_trust_score ?? 50,
-      owner_branch: owner?.branch ?? r.owner_branch ?? r.branch,
-    };
-  });
-}
-
-function enrichRequests(
-  requests: BorrowRequest[],
-  resources: Resource[],
-  profiles: Profile[],
-): BorrowRequest[] {
-  const resMap = new Map(resources.map((r) => [r.id, r]));
-  const profMap = new Map(profiles.map((p) => [p.id, p]));
-  return requests.map((req) => {
-    const res = resMap.get(req.resource_id);
-    const borrower = profMap.get(req.borrower_id);
-    const owner = profMap.get(req.owner_id);
-    return {
-      ...req,
-      resource_title: res?.title ?? req.resource_title ?? 'Academic Resource',
-      resource_category: res?.category ?? req.resource_category,
-      resource_image: res?.image_url ?? req.resource_image,
-      resource_sharing_type: res?.sharing_type ?? req.resource_sharing_type,
-      resource_rental_price: res?.rental_price ?? req.resource_rental_price ?? 0,
-      borrower_name: borrower?.name ?? req.borrower_name ?? 'Student',
-      borrower_branch: borrower?.branch ?? req.borrower_branch ?? '',
-      borrower_trust_score: borrower?.trust_score ?? req.borrower_trust_score ?? 50,
-      owner_name: owner?.name ?? req.owner_name ?? 'Owner',
-      owner_trust_score: owner?.trust_score ?? req.owner_trust_score ?? 50,
-    };
-  });
-}
-
-function enrichTransactions(
-  txs: Transaction[],
-  resources: Resource[],
-  profiles: Profile[],
-): Transaction[] {
-  const resMap = new Map(resources.map((r) => [r.id, r]));
-  const profMap = new Map(profiles.map((p) => [p.id, p]));
-  return txs.map((tx) => {
-    const res = resMap.get(tx.resource_id);
-    const borrower = profMap.get(tx.borrower_id);
-    const owner = profMap.get(tx.owner_id);
-    return {
-      ...tx,
-      resource_title: res?.title ?? tx.resource_title ?? 'Academic Resource',
-      resource_category: res?.category ?? tx.resource_category,
-      borrower_name: borrower?.name ?? tx.borrower_name ?? 'Borrower',
-      owner_name: owner?.name ?? tx.owner_name ?? 'Owner',
-    };
-  });
-}
-
+/**
+ * Unified data access layer supporting Supabase PostgreSQL/Auth/Storage
+ * and the local Node.js backend API seamlessly.
+ */
 export const dataService = {
-  isConfigured(): boolean {
-    return true;
-  },
-
-  // ==========================
-  // AUTH & PROFILES
-  // ==========================
   async getCurrentSessionProfile(): Promise<Profile | null> {
     if (isSupabaseConfigured && supabase) {
       const {
@@ -114,16 +35,13 @@ export const dataService = {
         .select('*')
         .eq('id', session.user.id)
         .single();
-      if (error) return null;
-      return data as Profile;
+      return error ? null : (data as Profile);
     }
 
-    const token =
-      typeof localStorage !== 'undefined' ? localStorage.getItem(AUTH_TOKEN_KEY) : null;
-    if (!token) return null;
+    if (!getAuthToken()) return null;
     try {
       const { profile } = await apiRequest<{ profile: Profile | null }>('/api/auth/me');
-      if (!profile) localStorage.removeItem(AUTH_TOKEN_KEY);
+      if (!profile) setAuthToken(null);
       return profile;
     } catch {
       return null;
@@ -144,7 +62,6 @@ export const dataService = {
       if (error || !data.user) {
         throw new Error(error?.message || 'Invalid email or password.');
       }
-
       const { data: profile, error: profError } = await supabase
         .from('profiles')
         .select('*')
@@ -158,12 +75,9 @@ export const dataService = {
 
     const { profile, token } = await apiRequest<{ profile: Profile; token: string }>(
       '/api/auth/login',
-      {
-        method: 'POST',
-        body: JSON.stringify({ email: cleanEmail, password }),
-      },
+      { method: 'POST', body: JSON.stringify({ email: cleanEmail, password }) },
     );
-    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    setAuthToken(token);
     return profile;
   },
 
@@ -199,14 +113,9 @@ export const dataService = {
       if (!data.session || !data.user) {
         return { profile: null, confirmationRequired: true };
       }
-
       if (input.bio?.trim()) {
-        await supabase
-          .from('profiles')
-          .update({ bio: input.bio.trim() })
-          .eq('id', data.user.id);
+        await supabase.from('profiles').update({ bio: input.bio.trim() }).eq('id', data.user.id);
       }
-
       const { data: profile } = await supabase
         .from('profiles')
         .select('*')
@@ -230,7 +139,7 @@ export const dataService = {
         }),
       },
     );
-    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    setAuthToken(token);
     return { profile, confirmationRequired: false };
   },
 
@@ -242,7 +151,7 @@ export const dataService = {
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' });
     } finally {
-      localStorage.removeItem(AUTH_TOKEN_KEY);
+      setAuthToken(null);
     }
   },
 
@@ -283,17 +192,23 @@ export const dataService = {
     return profile;
   },
 
-  // ==========================
-  // RESOURCES & MARKETPLACE
-  // ==========================
   async listResources(): Promise<Resource[]> {
     if (isSupabaseConfigured && supabase) {
-      const [{ data: resources, error }, { data: profiles }] = await Promise.all([
-        supabase.from('resources').select('*').order('created_at', { ascending: false }),
-        supabase.from('profiles').select('id, name, trust_score, branch'),
-      ]);
+      const { data: resources, error } = await supabase
+        .from('resources')
+        .select('*')
+        .order('created_at', { ascending: false });
       if (error) throw new Error(error.message);
-      return enrichResources((resources ?? []) as Resource[], (profiles ?? []) as Profile[]);
+
+      const list = (resources ?? []) as Resource[];
+      const ownerIds = uniqueIds(list.map((r) => r.owner_id));
+      if (ownerIds.length === 0) return list;
+
+      const { data: profiles } = await supabase
+        .from('profiles')
+        .select('id, name, trust_score, branch')
+        .in('id', ownerIds);
+      return enrichResources(list, (profiles ?? []) as Profile[]);
     }
 
     const { resources } = await apiRequest<{ resources: Resource[] }>('/api/resources');
@@ -314,7 +229,6 @@ export const dataService = {
         .select('id, name, trust_score, branch')
         .eq('id', resource.owner_id)
         .single();
-
       return enrichResources([resource as Resource], owner ? [owner as Profile] : [])[0];
     }
 
@@ -337,9 +251,9 @@ export const dataService = {
     if (isSupabaseConfigured && supabase) {
       const ext = file.name.split('.').pop() || 'png';
       const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-      const { error } = await supabase.storage.from('resource-images').upload(path, file, {
-        upsert: false,
-      });
+      const { error } = await supabase.storage
+        .from('resource-images')
+        .upload(path, file, { upsert: false });
       if (error) throw new Error(`Image upload failed: ${error.message}`);
       const { data } = supabase.storage.from('resource-images').getPublicUrl(path);
       return data.publicUrl;
@@ -379,11 +293,7 @@ export const dataService = {
     };
 
     if (isSupabaseConfigured && supabase) {
-      const { data, error } = await supabase
-        .from('resources')
-        .insert(payload)
-        .select('*')
-        .single();
+      const { data, error } = await supabase.from('resources').insert(payload).select('*').single();
       if (error || !data) throw new Error(error?.message || 'Could not save resource.');
       return (await this.getResourceById(data.id)) ?? (data as Resource);
     }
@@ -475,9 +385,6 @@ export const dataService = {
     await apiRequest(`/api/resources/${resourceId}`, { method: 'DELETE' });
   },
 
-  // ==========================
-  // BORROWING WORKFLOW
-  // ==========================
   async getRequestsForUser(actor: Profile): Promise<BorrowRequest[]> {
     if (isSupabaseConfigured && supabase) {
       let query = supabase
@@ -487,15 +394,27 @@ export const dataService = {
       if (actor.role !== 'admin') {
         query = query.or(`borrower_id.eq.${actor.id},owner_id.eq.${actor.id}`);
       }
-
-      const [{ data: requests, error }, { data: resources }, { data: profiles }] = await Promise.all([
-        query,
-        supabase.from('resources').select('*'),
-        supabase.from('profiles').select('id, name, branch, trust_score'),
-      ]);
+      const { data: requests, error } = await query;
       if (error) throw new Error(error.message);
+
+      const reqList = (requests ?? []) as BorrowRequest[];
+      if (reqList.length === 0) return [];
+
+      const resIds = uniqueIds(reqList.map((r) => r.resource_id));
+      const userIds = uniqueIds(reqList.flatMap((r) => [r.borrower_id, r.owner_id]));
+
+      const [{ data: resources }, { data: profiles }] = await Promise.all([
+        supabase
+          .from('resources')
+          .select('id, title, category, image_url, sharing_type, rental_price')
+          .in('id', resIds),
+        supabase
+          .from('profiles')
+          .select('id, name, branch, trust_score')
+          .in('id', userIds),
+      ]);
       return enrichRequests(
-        (requests ?? []) as BorrowRequest[],
+        reqList,
         (resources ?? []) as Resource[],
         (profiles ?? []) as Profile[],
       );
@@ -514,15 +433,21 @@ export const dataService = {
       if (actor.role !== 'admin') {
         query = query.or(`borrower_id.eq.${actor.id},owner_id.eq.${actor.id}`);
       }
-
-      const [{ data: txs, error }, { data: resources }, { data: profiles }] = await Promise.all([
-        query,
-        supabase.from('resources').select('id, title, category'),
-        supabase.from('profiles').select('id, name'),
-      ]);
+      const { data: txs, error } = await query;
       if (error) throw new Error(error.message);
+
+      const txList = (txs ?? []) as Transaction[];
+      if (txList.length === 0) return [];
+
+      const resIds = uniqueIds(txList.map((t) => t.resource_id));
+      const userIds = uniqueIds(txList.flatMap((t) => [t.borrower_id, t.owner_id]));
+
+      const [{ data: resources }, { data: profiles }] = await Promise.all([
+        supabase.from('resources').select('id, title, category').in('id', resIds),
+        supabase.from('profiles').select('id, name').in('id', userIds),
+      ]);
       return enrichTransactions(
-        (txs ?? []) as Transaction[],
+        txList,
         (resources ?? []) as Resource[],
         (profiles ?? []) as Profile[],
       );
@@ -573,9 +498,7 @@ export const dataService = {
         })
         .select('*')
         .single();
-      if (error || !data) {
-        throw new Error(error?.message || 'Could not submit borrow request.');
-      }
+      if (error || !data) throw new Error(error?.message || 'Could not submit borrow request.');
       return data as BorrowRequest;
     }
 
@@ -606,10 +529,7 @@ export const dataService = {
 
     const { request } = await apiRequest<{ request: BorrowRequest }>(
       `/api/requests/${requestId}/approve`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ owner_note: ownerNote }),
-      },
+      { method: 'POST', body: JSON.stringify({ owner_note: ownerNote }) },
     );
     return request;
   },
@@ -630,10 +550,7 @@ export const dataService = {
 
     const { request } = await apiRequest<{ request: BorrowRequest }>(
       `/api/requests/${requestId}/reject`,
-      {
-        method: 'POST',
-        body: JSON.stringify({ owner_note: ownerNote }),
-      },
+      { method: 'POST', body: JSON.stringify({ owner_note: ownerNote }) },
     );
     return request;
   },
@@ -686,9 +603,6 @@ export const dataService = {
     return request;
   },
 
-  // ==========================
-  // TRUST LOGS & NOTIFICATIONS
-  // ==========================
   async getTrustLogsForUser(userId: string): Promise<TrustLog[]> {
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase
@@ -735,9 +649,6 @@ export const dataService = {
     await apiRequest(`/api/notifications/${notificationId}/read`, { method: 'POST' });
   },
 
-  // ==========================
-  // REPORTS
-  // ==========================
   async submitReport(params: {
     resourceId: string;
     reporterId: string;
@@ -774,9 +685,6 @@ export const dataService = {
     return report;
   },
 
-  // ==========================
-  // COMMUNITY IMPACT & ADMIN ANALYTICS
-  // ==========================
   async getPublicImpactSnapshot(): Promise<{
     resources: Resource[];
     completedTransactionsCount: number;
@@ -867,10 +775,7 @@ export const dataService = {
     }
 
     if (isSupabaseConfigured && supabase) {
-      const { error } = await supabase
-        .from('reports')
-        .update({ status })
-        .eq('id', reportId);
+      const { error } = await supabase.from('reports').update({ status }).eq('id', reportId);
       if (error) throw new Error(error.message);
       return;
     }

@@ -7,12 +7,14 @@ interface ResourceCardProps {
   resource: Resource;
   matchPercentage?: number;
   matchExplanation?: string;
+  matchedFactors?: string[];
 }
 
 export function ResourceCard({
   resource,
   matchPercentage,
   matchExplanation,
+  matchedFactors,
 }: ResourceCardProps) {
   return (
     <article className="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col">
@@ -20,8 +22,11 @@ export function ResourceCard({
         <img
           src={resource.image_url}
           alt={resource.title}
+          width={600}
+          height={260}
           className="w-full h-full object-cover"
           loading="lazy"
+          decoding="async"
         />
         <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
           <AvailabilityBadge status={resource.availability} />
@@ -53,9 +58,21 @@ export function ResourceCard({
         </p>
 
         {matchExplanation && (
-          <p className="text-xs text-teal-800 bg-teal-50 border border-teal-100 rounded-lg p-2.5 mb-3">
-            {matchExplanation}
-          </p>
+          <div className="text-xs text-teal-800 bg-teal-50 border border-teal-100 rounded-lg p-2.5 mb-3 space-y-1.5">
+            <p>{matchExplanation}</p>
+            {matchedFactors && matchedFactors.length > 0 && (
+              <div className="flex flex-wrap gap-1">
+                {matchedFactors.map((factor) => (
+                  <span
+                    key={factor}
+                    className="px-1.5 py-0.5 rounded bg-white text-teal-900 border border-teal-200 text-[10px] font-semibold capitalize"
+                  >
+                    {factor}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
         )}
 
         <div className="flex flex-wrap gap-1.5 mb-4 mt-auto">

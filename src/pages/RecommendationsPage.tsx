@@ -237,6 +237,7 @@ export function RecommendationsPage() {
               resource={rec.resource}
               matchPercentage={rec.score}
               matchExplanation={rec.explanation}
+              matchedFactors={rec.matchedFactors}
             />
           ))}
         </div>

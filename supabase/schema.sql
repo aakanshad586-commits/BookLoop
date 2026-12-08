@@ -134,6 +134,7 @@ CREATE INDEX IF NOT EXISTS idx_requests_resource ON public.borrow_requests(resou
 CREATE INDEX IF NOT EXISTS idx_requests_borrower ON public.borrow_requests(borrower_id);
 CREATE INDEX IF NOT EXISTS idx_requests_owner ON public.borrow_requests(owner_id);
 CREATE INDEX IF NOT EXISTS idx_requests_status ON public.borrow_requests(status);
+CREATE INDEX IF NOT EXISTS idx_requests_created_at ON public.borrow_requests(created_at DESC);
 
 -- Prevent duplicate active/pending requests by the same borrower for the same resource
 CREATE UNIQUE INDEX IF NOT EXISTS uq_active_borrow_request
@@ -167,6 +168,7 @@ CREATE TABLE IF NOT EXISTS public.transactions (
 CREATE INDEX IF NOT EXISTS idx_transactions_borrower ON public.transactions(borrower_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_owner ON public.transactions(owner_id);
 CREATE INDEX IF NOT EXISTS idx_transactions_status ON public.transactions(status);
+CREATE INDEX IF NOT EXISTS idx_transactions_created_at ON public.transactions(created_at DESC);
 
 CREATE TRIGGER trg_transactions_updated_at
   BEFORE UPDATE ON public.transactions
@@ -199,6 +201,7 @@ CREATE TABLE IF NOT EXISTS public.notifications (
 );
 
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON public.notifications(user_id, is_read);
+CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON public.notifications(user_id, created_at DESC);
 
 -- 7. REPORTS
 CREATE TABLE IF NOT EXISTS public.reports (
@@ -213,6 +216,7 @@ CREATE TABLE IF NOT EXISTS public.reports (
 );
 
 CREATE INDEX IF NOT EXISTS idx_reports_status ON public.reports(status);
+CREATE INDEX IF NOT EXISTS idx_reports_resource ON public.reports(resource_id);
 
 CREATE TRIGGER trg_reports_updated_at
   BEFORE UPDATE ON public.reports

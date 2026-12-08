@@ -15,6 +15,7 @@ import type { Resource } from '../types';
 import { ResourceCard } from '../components/ResourceCard';
 
 type SortOption = 'recommended' | 'newest' | 'title_asc' | 'price_asc';
+const PAGE_SIZE = 9;
 
 export function MarketplacePage() {
   const { user } = useAuth();
@@ -30,6 +31,11 @@ export function MarketplacePage() {
   const [availability, setAvailability] = useState('');
   const [sharingType, setSharingType] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
+  const [page, setPage] = useState(1);
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, category, branch, semester, availability, sharingType, sortBy]);
 
   useEffect(() => {
     let active = true;
@@ -317,15 +323,54 @@ export function MarketplacePage() {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredAndSorted.map(({ res, match }) => (
-            <ResourceCard
-              key={res.id}
-              resource={res}
-              matchPercentage={user ? match.score : undefined}
-            />
-          ))}
-        </div>
+        <>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredAndSorted
+              .slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+              .map(({ res, match }) => (
+                <ResourceCard
+                  key={res.id}
+                  resource={res}
+                  matchPercentage={user ? match.score : undefined}
+                />
+              ))}
+          </div>
+
+          {filteredAndSorted.length > PAGE_SIZE && (
+            <nav
+              aria-label="Marketplace pagination"
+              className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-slate-200"
+            >
+              <p className="text-xs text-slate-600">
+                Page <strong>{page}</strong> of{' '}
+                <strong>{Math.ceil(filteredAndSorted.length / PAGE_SIZE)}</strong> (
+                {filteredAndSorted.length} matching resources)
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={page === 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 text-sm font-semibold text-slate-700"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={page >= Math.ceil(filteredAndSorted.length / PAGE_SIZE)}
+                  onClick={() =>
+                    setPage((p) =>
+                      Math.min(Math.ceil(filteredAndSorted.length / PAGE_SIZE), p + 1),
+                    )
+                  }
+                  className="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 text-sm font-semibold text-slate-700"
+                >
+                  Next
+                </button>
+              </div>
+            </nav>
+          )}
+        </>
       )}
     </div>
   );

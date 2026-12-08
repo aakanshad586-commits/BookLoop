@@ -188,7 +188,11 @@ export function AdminPage() {
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
           <h2 className="text-lg font-bold text-slate-900 mb-1">Popular Resource Categories</h2>
           <p className="text-xs text-slate-500 mb-5">Count of campus listings by category.</p>
-          <div className="h-72 w-full">
+          <div
+            role="region"
+            aria-label="Bar chart of popular resource categories"
+            className="h-72 w-full"
+          >
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={categoryData} margin={{ top: 10, right: 16, left: 0, bottom: 24 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
@@ -205,6 +209,13 @@ export function AdminPage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
+          <ul className="sr-only">
+            {categoryData.map((c) => (
+              <li key={c.category}>
+                {c.category}: {c.resources} listings
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
@@ -212,7 +223,11 @@ export function AdminPage() {
           <p className="text-xs text-slate-500 mb-5">
             Top campus items ranked by borrow request count.
           </p>
-          <div className="h-72 w-full">
+          <div
+            role="region"
+            aria-label="Bar chart of most requested resources"
+            className="h-72 w-full"
+          >
             {mostRequestedData.length === 0 ? (
               <p className="text-sm text-slate-500 py-16 text-center">No borrow requests yet.</p>
             ) : (
@@ -231,6 +246,13 @@ export function AdminPage() {
               </ResponsiveContainer>
             )}
           </div>
+          <ul className="sr-only">
+            {mostRequestedData.map((r) => (
+              <li key={r.title}>
+                {r.title}: {r.requests} requests
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
 

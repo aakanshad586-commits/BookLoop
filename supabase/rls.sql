@@ -26,10 +26,14 @@ ALTER TABLE public.reports ENABLE ROW LEVEL SECURITY;
 -- ==========================================
 -- PROFILES POLICIES
 -- ==========================================
--- Public/authenticated users can view basic profile info (owner names, trust score)
+-- Public/authenticated users can view non-sensitive profile info; email is restricted to authenticated users
 CREATE POLICY "Profiles are readable by everyone"
   ON public.profiles FOR SELECT
   USING (true);
+
+REVOKE SELECT (email) ON public.profiles FROM anon;
+GRANT SELECT (id, name, college, branch, semester, bio, role, trust_score, avatar_url, created_at, updated_at)
+  ON public.profiles TO anon;
 
 -- Users can update ONLY their own profile, and CANNOT escalate role or edit trust_score
 CREATE POLICY "Users can update own non-privileged profile fields"
@@ -90,11 +94,8 @@ CREATE POLICY "Students can create borrow requests for other users available res
     )
   );
 
--- Note: State transitions are enforced via secure RPC functions below, plus strict update policy
-CREATE POLICY "Participants can update borrow requests within valid workflow"
-  ON public.borrow_requests FOR UPDATE
-  TO authenticated
-  USING (auth.uid() = borrower_id OR auth.uid() = owner_id OR public.is_admin());
+-- All borrow_requests state transitions are enforced exclusively through the SECURITY DEFINER RPC functions below.
+-- Direct client UPDATEs are intentionally disallowed to prevent status tampering.
 
 -- ==========================================
 -- TRANSACTIONS POLICIES

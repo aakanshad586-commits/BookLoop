@@ -177,6 +177,9 @@ export function ResourceDetailPage() {
             <img
               src={resource.image_url}
               alt={resource.title}
+              width={600}
+              height={260}
+              decoding="async"
               className="w-full h-full object-cover"
             />
             <div className="absolute top-4 left-4 flex gap-2">

@@ -12,7 +12,6 @@ import type { AppNotification, Profile } from '../types';
 interface AuthContextValue {
   user: Profile | null;
   loading: boolean;
-  isSupabaseConfigured: boolean;
   notifications: AppNotification[];
   unreadCount: number;
   login: (email: string, password: string) => Promise<Profile>;
@@ -40,8 +39,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
-
-  const isSupabaseConfigured = dataService.isConfigured();
 
   const refreshNotifications = useCallback(
     async (targetUser?: Profile | null) => {
@@ -133,7 +130,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         user,
         loading,
-        isSupabaseConfigured,
         notifications,
         unreadCount,
         login,
