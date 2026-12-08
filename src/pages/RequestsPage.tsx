@@ -312,6 +312,24 @@ export function RequestsPage() {
                     </>
                   )}
 
+                  {req.status === 'Approved' && (
+                    <button
+                      type="button"
+                      disabled={busyId === req.id}
+                      onClick={() =>
+                        void handleAction(
+                          req.id,
+                          () => dataService.activateBorrowRequest(req.id, user),
+                          `Marked "${req.resource_title}" as Active borrowing.`,
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold"
+                    >
+                      <Check className="w-4 h-4" />
+                      Confirm Pickup (Mark Active)
+                    </button>
+                  )}
+
                   {req.status === 'Return Requested' && (
                     <button
                       type="button"
@@ -395,21 +413,40 @@ export function RequestsPage() {
 
                 <div className="flex flex-wrap items-center gap-3 shrink-0">
                   {(req.status === 'Pending' || req.status === 'Approved') && (
-                    <button
-                      type="button"
-                      disabled={busyId === req.id}
-                      onClick={() =>
-                        void handleAction(
-                          req.id,
-                          () => dataService.cancelBorrowRequest(req.id, user),
-                          `Cancelled your request for "${req.resource_title}".`,
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold"
-                    >
-                      <X className="w-4 h-4" />
-                      Cancel Request
-                    </button>
+                    <>
+                      {req.status === 'Approved' && (
+                        <button
+                          type="button"
+                          disabled={busyId === req.id}
+                          onClick={() =>
+                            void handleAction(
+                              req.id,
+                              () => dataService.activateBorrowRequest(req.id, user),
+                              `Confirmed pickup for "${req.resource_title}". Borrowing is now Active.`,
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold"
+                        >
+                          <Check className="w-4 h-4" />
+                          Confirm Pickup (Mark Active)
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        disabled={busyId === req.id}
+                        onClick={() =>
+                          void handleAction(
+                            req.id,
+                            () => dataService.cancelBorrowRequest(req.id, user),
+                            `Cancelled your request for "${req.resource_title}".`,
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-semibold"
+                      >
+                        <X className="w-4 h-4" />
+                        Cancel Request
+                      </button>
+                    </>
                   )}
 
                   {req.status === 'Active' && (
@@ -498,7 +535,7 @@ export function RequestsPage() {
                   </td>
                   <td className="py-3.5 px-4 text-xs">
                     {tx.on_time_return === null ? (
-                      <span className="text-slate-400">Pending</span>
+                      <span className="text-slate-600">Pending</span>
                     ) : tx.on_time_return ? (
                       <span className="text-teal-700 font-semibold">Yes (+5 pts)</span>
                     ) : (

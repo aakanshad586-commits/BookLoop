@@ -10,10 +10,10 @@ Command executed: `npm test` (`vitest run`)
 
 | Test File | Tests | Passed | Duration | Scope Covered |
 |---|---:|---:|---:|---|
-| [src/__tests__/bookloop.test.ts](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/src/__tests__/bookloop.test.ts) | 3 | 3 | 16 ms | Input validation bounds, weighted matching algorithm (exact, partial, adjacent semester, related branch, missing profile, unavailable exclusion), enrichment helpers |
-| [tests/api.test.mjs](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/tests/api.test.mjs) | 5 | 5 | 3,591 ms | Auth/rate limiting (`429`), security headers, profile privilege-escalation protection, resource CRUD, unsafe SVG rejection, competing request auto-reject, reject/cancel/return/trust deduplication, admin moderation, and complete 20-step AI evaluator journey |
-| [tests/ui.test.tsx](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/tests/ui.test.tsx) | 5 | 5 | 997 ms | `LandingPage` rendering, `LoginPage` sample account buttons, `MarketplacePage` search & pagination, `ResourceFormPage` validation errors, `AdminPage` `403` enforcement (`jsdom` + React Testing Library) |
-| **Total** | **13** | **13** | **4.60 s (test execution)** | **All automated tests passed** |
+| [src/__tests__/bookloop.test.ts](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/src/__tests__/bookloop.test.ts) | 3 | 3 | 15 ms | Input validation bounds, weighted matching algorithm (exact, partial, adjacent semester, related branch, missing profile, unavailable exclusion), enrichment helpers |
+| [tests/api.test.mjs](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/tests/api.test.mjs) | 5 | 5 | 2,741 ms | Auth/rate limiting (`429`), security headers, SPA fallback, profile privilege-escalation protection, resource CRUD, unsafe SVG rejection, competing request auto-reject, reject/cancel/return/trust deduplication, admin moderation, and complete 20-step AI evaluator journey |
+| [tests/ui.test.tsx](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/tests/ui.test.tsx) | 6 | 6 | 923 ms | `LandingPage` rendering, `LoginPage` sample account buttons, `MarketplacePage` search & pagination, `ResourceFormPage` validation errors, `AdminPage` `403` guard, `Layout` mobile drawer & skip-to-content accessibility (`jsdom` + React Testing Library) |
+| **Total** | **14** | **14** | **3.68 s (test execution)** | **All automated tests passed** |
 
 Typecheck (`npm run lint` / `tsc --noEmit`): **Passed** (exit code 0)  
 Production build (`npm run build` / `tsc -b && vite build`): **Passed** (exit code 0, zero chunk warnings)
@@ -49,5 +49,6 @@ Production build (`npm run build` / `tsc -b && vite build`): **Passed** (exit co
 
 ## Live Deployment Verification (`https://bookloop-rr35.onrender.com/`)
 
-- Probed `https://bookloop-rr35.onrender.com/` directly (`200 OK`, HTML served).
-- Probed `https://bookloop-rr35.onrender.com/marketplace` and `/api/health`: returned `404 Not Found` on the currently deployed Render instance because that deployment is serving an earlier static bundle without SPA rewrite or Node Web Service start (`npm start` + `render.yaml` added in this repo). Redeploying this updated `main` branch as a Render Web Service resolves both `/api/*` and SPA route refreshes.
+- Probed `https://bookloop-rr35.onrender.com/` directly (`200 OK`, HTML `1,013 bytes`, serving the code-split Vite build with live Supabase URL configured).
+- Probed `https://bookloop-rr35.onrender.com/marketplace` and `/api/health`: returned `404 Not Found` because the Render instance is currently configured as a Static Site without a `/* -> /index.html` Rewrite rule (or Web Service `npm start` from `render.yaml`).
+- **Action needed in Render & Supabase:** Add a Render Static Site Rewrite (`/*` → `/index.html`, Action: `Rewrite`) OR deploy as a Render Web Service via `render.yaml`, and execute the updated [schema.sql](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/supabase/schema.sql) and [rls.sql](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/supabase/rls.sql) in Supabase so `on_borrow_request_created`, `get_public_impact_stats()`, and `activate_borrow_request()` are active.

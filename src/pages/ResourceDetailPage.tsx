@@ -38,6 +38,7 @@ export function ResourceDetailPage() {
   const [actionSuccess, setActionSuccess] = useState('');
 
   const [showReport, setShowReport] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [reportReason, setReportReason] = useState('');
   const [reportDetails, setReportDetails] = useState('');
   const [reportStatusMsg, setReportStatusMsg] = useState('');
@@ -308,14 +309,33 @@ export function ResourceDetailPage() {
                     <Edit3 className="w-4 h-4" aria-hidden="true" />
                     Edit Resource
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => void handleDelete()}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-sm font-semibold"
-                  >
-                    <Trash2 className="w-4 h-4" aria-hidden="true" />
-                    Delete Listing
-                  </button>
+                  {!confirmDelete ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDelete(true)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-rose-300 text-rose-700 hover:bg-rose-50 text-sm font-semibold"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      Delete Listing
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void handleDelete()}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold"
+                      >
+                        Confirm Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(false)}
+                        className="px-3 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             ) : !user ? (

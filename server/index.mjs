@@ -472,7 +472,7 @@ function handleRequestWorkflow({ res, method, pathname, body, db, dbPath, user }
   }
 
   const actionMatch = pathname.match(
-    /^\/api\/requests\/([^/]+)\/(approve|reject|cancel|request-return|confirm-return)$/,
+    /^\/api\/requests\/([^/]+)\/(approve|reject|activate|cancel|request-return|confirm-return)$/,
   );
   if (method !== 'POST' || !actionMatch) return null;
   if (!user) return sendJson(res, 401, { error: 'Authentication required.' });
@@ -549,6 +549,19 @@ function handleRequestWorkflow({ res, method, pathname, body, db, dbPath, user }
       type: 'info',
       relatedRequestId: r.id,
     });
+  } else if (action === 'activate') {
+    if (r.owner_id !== user.id && r.borrower_id !== user.id) {
+      return sendJson(res, 403, { error: 'Only transaction participants can activate this borrowing.' });
+    }
+    if (r.status !== 'Approved') {
+      return sendJson(res, 409, { error: 'Only Approved requests can be marked Active.' });
+    }
+    r.status = 'Active';
+    r.updated_at = now;
+    if (resource) {
+      resource.availability = 'Borrowed';
+      resource.updated_at = now;
+    }
   } else if (action === 'cancel') {
     if (r.borrower_id !== user.id) {
       return sendJson(res, 403, { error: 'Only the borrower can cancel this request.' });

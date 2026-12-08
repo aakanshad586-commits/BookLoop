@@ -145,6 +145,37 @@ CREATE TRIGGER trg_borrow_requests_updated_at
   BEFORE UPDATE ON public.borrow_requests
   FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
+-- Auto-notify resource owner when a new borrow request is created
+CREATE OR REPLACE FUNCTION public.notify_owner_on_borrow_request()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_borrower_name text;
+  v_resource_title text;
+BEGIN
+  SELECT name INTO v_borrower_name FROM public.profiles WHERE id = NEW.borrower_id;
+  SELECT title INTO v_resource_title FROM public.resources WHERE id = NEW.resource_id;
+
+  INSERT INTO public.notifications (user_id, title, message, type, related_request_id)
+  VALUES (
+    NEW.owner_id,
+    'New Borrow Request',
+    COALESCE(v_borrower_name, 'A student') || ' requested to borrow "' || COALESCE(v_resource_title, 'your resource') || '".',
+    'request',
+    NEW.id
+  );
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_borrow_request_created ON public.borrow_requests;
+CREATE TRIGGER on_borrow_request_created
+  AFTER INSERT ON public.borrow_requests
+  FOR EACH ROW EXECUTE FUNCTION public.notify_owner_on_borrow_request();
+
 -- 4. TRANSACTIONS
 CREATE TABLE IF NOT EXISTS public.transactions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),

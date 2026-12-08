@@ -31,7 +31,7 @@ CREATE POLICY "Profiles are readable by everyone"
   ON public.profiles FOR SELECT
   USING (true);
 
-REVOKE SELECT (email) ON public.profiles FROM anon;
+REVOKE SELECT ON public.profiles FROM anon;
 GRANT SELECT (id, name, college, branch, semester, bio, role, trust_score, avatar_url, created_at, updated_at)
   ON public.profiles TO anon;
 
@@ -275,6 +275,41 @@ BEGIN
 END;
 $$;
 
+CREATE OR REPLACE FUNCTION public.activate_borrow_request(p_request_id uuid)
+RETURNS public.borrow_requests
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  v_req public.borrow_requests;
+BEGIN
+  SELECT * INTO v_req FROM public.borrow_requests WHERE id = p_request_id FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Borrow request not found';
+  END IF;
+
+  IF v_req.owner_id <> auth.uid() AND v_req.borrower_id <> auth.uid() THEN
+    RAISE EXCEPTION 'Only transaction participants can activate this borrowing';
+  END IF;
+
+  IF v_req.status <> 'Approved' THEN
+    RAISE EXCEPTION 'Only Approved requests can be marked Active';
+  END IF;
+
+  UPDATE public.borrow_requests
+  SET status = 'Active'
+  WHERE id = p_request_id
+  RETURNING * INTO v_req;
+
+  UPDATE public.resources
+  SET availability = 'Borrowed'
+  WHERE id = v_req.resource_id;
+
+  RETURN v_req;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION public.cancel_borrow_request(p_request_id uuid)
 RETURNS public.borrow_requests
 LANGUAGE plpgsql
@@ -439,3 +474,38 @@ BEGIN
   RETURN v_req;
 END;
 $$;
+
+-- Anonymized public impact statistics (no PII exposed)
+CREATE OR REPLACE FUNCTION public.get_public_impact_stats()
+RETURNS jsonb
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT jsonb_build_object(
+    'completedTransactionsCount', (SELECT count(*) FROM public.transactions WHERE status = 'Completed'),
+    'activeBorrowingsCount', (SELECT count(*) FROM public.transactions WHERE status IN ('Active', 'Return Requested')),
+    'totalRequestsCount', (SELECT count(*) FROM public.borrow_requests),
+    'registeredUsersCount', (SELECT count(*) FROM public.profiles),
+    'completedTransactions', COALESCE(
+      (
+        SELECT jsonb_agg(
+          jsonb_build_object(
+            'id', t.id,
+            'sharing_type', t.sharing_type,
+            'rental_price', t.rental_price,
+            'resource_category', r.category,
+            'status', t.status
+          )
+        )
+        FROM public.transactions t
+        JOIN public.resources r ON r.id = t.resource_id
+        WHERE t.status = 'Completed'
+      ),
+      '[]'::jsonb
+    )
+  );
+$$;
+
+GRANT EXECUTE ON FUNCTION public.get_public_impact_stats() TO anon, authenticated;

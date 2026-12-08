@@ -73,6 +73,7 @@ vi.mock('../src/lib/dataService', () => ({
 }));
 
 import { AuthProvider } from '../src/context/AuthContext';
+import { Layout } from '../src/components/Layout';
 import { AdminPage } from '../src/pages/AdminPage';
 import { LandingPage } from '../src/pages/LandingPage';
 import { LoginPage } from '../src/pages/LoginPage';
@@ -187,5 +188,25 @@ describe('BookLoop React UI, Accessibility & Validation Tests', () => {
     );
 
     expect(await screen.findByText(/403 — Admin Access Required/i)).toBeInTheDocument();
+  });
+
+  it('toggles accessible mobile navigation drawer and skip-to-content link in Layout', async () => {
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <Layout>
+            <div>Page body</div>
+          </Layout>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    expect(screen.getByText(/Skip to main content/i)).toHaveAttribute('href', '#main-content');
+    const toggle = screen.getByRole('button', { name: /Toggle Menu/i });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('navigation', { name: /Mobile Navigation/i })).toBeInTheDocument();
   });
 });

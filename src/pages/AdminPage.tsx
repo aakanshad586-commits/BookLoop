@@ -137,12 +137,20 @@ export function AdminPage() {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, requests]) => ({ date, requests }));
 
+  const [reportFeedback, setReportFeedback] = useState('');
+
   const handleReportStatus = async (
     reportId: string,
     status: ResourceReport['status'],
   ) => {
-    await dataService.updateReportStatus(reportId, status, user);
-    await loadAnalytics();
+    setReportFeedback('');
+    try {
+      await dataService.updateReportStatus(reportId, status, user);
+      setReportFeedback(`Report marked ${status}.`);
+      await loadAnalytics();
+    } catch (err) {
+      setReportFeedback(err instanceof Error ? err.message : 'Unable to update report status.');
+    }
   };
 
   return (
@@ -291,6 +299,15 @@ export function AdminPage() {
           <AlertTriangle className="w-5 h-5 text-amber-600" aria-hidden="true" />
           <h2 className="text-lg font-bold text-slate-900">Listing Reports Queue</h2>
         </div>
+
+        {reportFeedback && (
+          <p
+            role="status"
+            className="mb-3 px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-900 text-xs font-medium"
+          >
+            {reportFeedback}
+          </p>
+        )}
 
         {data.reports.length === 0 ? (
           <p className="text-sm text-slate-500 py-4">

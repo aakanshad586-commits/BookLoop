@@ -72,7 +72,7 @@ npm install
 npm run dev
 ```
 
-`npm run dev` starts the local API server on port `3002` by default and the Vite frontend (starting at port `5173`). Set `API_PORT` to choose another API port; the Vite API proxy uses the same port.
+`npm run dev` starts both the local API server (`http://127.0.0.1:3001`) and Vite frontend (`http://localhost:5173`).
 
 ### Optional: Connect Supabase
 Copy [.env.example](./.env.example) to `.env`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (never expose `service_role` keys), and run [schema.sql](./supabase/schema.sql), [rls.sql](./supabase/rls.sql), and optionally [seed.sql](./supabase/seed.sql) in the Supabase SQL Editor.
@@ -98,8 +98,9 @@ See [TESTING.md](./TESTING.md) for executed test results and the 20-scenario mat
   - Build Command: `npm install && npm run build`
   - Start Command: `npm start` (`node server/index.mjs`, serves both `/api/*` and `dist/` with SPA fallback)
   - Health Check: `/api/health`
+- **Render Static Site Alternative**: If keeping Render as a Static Site with Supabase env vars, add a Render **Redirects/Rewrites** rule (`/*` → `/index.html`, Action: `Rewrite`) so deep-link refreshes like `/marketplace` do not return 404.
 - **Vercel** (configured via [vercel.json](./vercel.json) with security headers & SPA rewrites when paired with Supabase env vars)
-- **Live URL:** https://bookloop-rr35.onrender.com/ *(redeploy updated `main` branch as a Render Web Service to activate `/api/*` and SPA route fallback on `/marketplace`)*
+- **Live URL:** https://bookloop-rr35.onrender.com/
 
 ## 13. Limitations & Future Scope
 

@@ -41,13 +41,17 @@ DECLARE
   tx_2 uuid := '44444444-4444-4444-8444-444444444402';
   tx_3 uuid := '44444444-4444-4444-8444-444444444403';
 BEGIN
-  INSERT INTO auth.users (id, instance_id, email, encrypted_password, email_confirmed_at, raw_app_meta_data, raw_user_meta_data, created_at, updated_at, role, aud)
+  INSERT INTO auth.users (
+    id, instance_id, email, encrypted_password, email_confirmed_at,
+    confirmation_token, recovery_token, email_change_token_new, email_change,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at, role, aud
+  )
   VALUES
-    (v_priya, '00000000-0000-0000-0000-000000000000', 'priya@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"name":"Priya Sharma","college":"National Institute of Engineering","branch":"Computer Science","semester":4}', now(), now(), 'authenticated', 'authenticated'),
-    (v_arjun, '00000000-0000-0000-0000-000000000000', 'arjun@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"name":"Arjun Mehta","college":"National Institute of Engineering","branch":"Electronics & Communication","semester":6}', now(), now(), 'authenticated', 'authenticated'),
-    (v_rohan, '00000000-0000-0000-0000-000000000000', 'rohan@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"name":"Rohan Kulkarni","college":"National Institute of Engineering","branch":"Mechanical Engineering","semester":3}', now(), now(), 'authenticated', 'authenticated'),
-    (v_sneha, '00000000-0000-0000-0000-000000000000', 'sneha@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"name":"Sneha Nair","college":"National Institute of Engineering","branch":"Computer Science","semester":6}', now(), now(), 'authenticated', 'authenticated'),
-    (v_admin, '00000000-0000-0000-0000-000000000000', 'admin@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}', '{"name":"Dr. Kavita Rao","college":"National Institute of Engineering","branch":"Administration","semester":8}', now(), now(), 'authenticated', 'authenticated')
+    (v_priya, '00000000-0000-0000-0000-000000000000', 'priya@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '', '', '', '', '{"provider":"email","providers":["email"]}', '{"name":"Priya Sharma","college":"National Institute of Engineering","branch":"Computer Science","semester":4}', now(), now(), 'authenticated', 'authenticated'),
+    (v_arjun, '00000000-0000-0000-0000-000000000000', 'arjun@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '', '', '', '', '{"provider":"email","providers":["email"]}', '{"name":"Arjun Mehta","college":"National Institute of Engineering","branch":"Electronics & Communication","semester":6}', now(), now(), 'authenticated', 'authenticated'),
+    (v_rohan, '00000000-0000-0000-0000-000000000000', 'rohan@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '', '', '', '', '{"provider":"email","providers":["email"]}', '{"name":"Rohan Kulkarni","college":"National Institute of Engineering","branch":"Mechanical Engineering","semester":3}', now(), now(), 'authenticated', 'authenticated'),
+    (v_sneha, '00000000-0000-0000-0000-000000000000', 'sneha@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '', '', '', '', '{"provider":"email","providers":["email"]}', '{"name":"Sneha Nair","college":"National Institute of Engineering","branch":"Computer Science","semester":6}', now(), now(), 'authenticated', 'authenticated'),
+    (v_admin, '00000000-0000-0000-0000-000000000000', 'admin@bookloop.edu', crypt('BookLoop123!', gen_salt('bf')), now(), '', '', '', '', '{"provider":"email","providers":["email"]}', '{"name":"Dr. Kavita Rao","college":"National Institute of Engineering","branch":"Administration","semester":8}', now(), now(), 'authenticated', 'authenticated')
   ON CONFLICT (id) DO NOTHING;
 
   UPDATE public.profiles SET trust_score = 65, bio = '4th sem CS student sharing textbooks and coding notes.' WHERE id = v_priya;

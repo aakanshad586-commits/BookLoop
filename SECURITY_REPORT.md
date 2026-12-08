@@ -33,7 +33,9 @@
 - **Read-Only Trust Scores:**
   - In [rls.sql](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/supabase/rls.sql), `profiles` `UPDATE` policy enforces `role = (SELECT p.role ...)` and `trust_score = (SELECT p.trust_score ...)`.
   - In `PATCH /api/profiles/me` ([server/index.mjs](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/server/index.mjs)), only `name`, `college`, `branch`, `semester`, and `bio` are accepted — `trust_score` and `role` cannot be modified.
-  - **Anonymous Email Protection:** `REVOKE SELECT (email) ON public.profiles FROM anon` prevents unauthenticated email scraping via Supabase PostgREST.
+  - **Anonymous Email Protection:** `REVOKE SELECT ON public.profiles FROM anon` followed by `GRANT SELECT (id, name, college, branch, semester, bio, role, trust_score, avatar_url, created_at, updated_at) ON public.profiles TO anon` prevents unauthenticated email scraping via Supabase PostgREST.
+  - **Anonymized Public Impact RPC:** `get_public_impact_stats()` (`SECURITY DEFINER`) exposes aggregate transaction counts and savings categories without exposing participant IDs, emails, or messages.
+  - **Automatic Request Notifications Trigger:** `on_borrow_request_created` in [schema.sql](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/supabase/schema.sql) creates owner notifications server-side without granting `INSERT` privileges on `notifications` to clients.
 - **Duplicate Trust Award Prevention:** `trust_logs` enforces `UNIQUE (user_id, transaction_id, reason_code)` in PostgreSQL and matching checks in [server/index.mjs](file:///c:/Users/aakan/OneDrive/Desktop/Prompt%20War/server/index.mjs).
 
 ---

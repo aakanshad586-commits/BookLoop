@@ -16,13 +16,13 @@ Measured directly from `npm run build` (`vite v6.4.6`, `2084 modules transformed
 | Output Asset | Raw Size | Gzip Size | Role |
 |---|---:|---:|---|
 | `index.html` | 1.02 kB | 0.54 kB | Entry document |
-| `index-*.css` | 38.48 kB | 7.36 kB | Tailwind CSS v4 styles |
-| `index-*.js` | **246.12 kB** | **75.35 kB** | Core shell & router (**-76.7% initial JS**) |
+| `index-*.css` | 37.33 kB | 7.22 kB | Tailwind CSS v4 styles |
+| `index-*.js` | **246.77 kB** | **75.44 kB** | Core shell & router (**-76.6% initial JS**) |
 | `vendor-react-*.js` | 51.75 kB | 18.21 kB | React, ReactDOM, React Router |
 | `vendor-icons-*.js` | 19.88 kB | 4.30 kB | Lucide React icons |
 | `vendor-supabase-*.js` | 232.04 kB | 60.58 kB | Supabase client SDK |
 | `vendor-charts-*.js` | 407.26 kB | 111.42 kB | Recharts (lazy-loaded only on `/impact` & `/admin`) |
-| Route chunks (12 pages) | 2.72–13.37 kB each | 1.14–3.46 kB each | On-demand route bundles |
+| Route chunks (12 pages) | 5.50–14.20 kB each | 1.84–3.52 kB each | On-demand route bundles |
 
 ---
 

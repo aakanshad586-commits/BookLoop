@@ -571,6 +571,22 @@ export const dataService = {
     return request;
   },
 
+  async activateBorrowRequest(requestId: string, _actor: Profile): Promise<BorrowRequest> {
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.rpc('activate_borrow_request', {
+        p_request_id: requestId,
+      });
+      if (error) throw new Error(error.message);
+      return data as BorrowRequest;
+    }
+
+    const { request } = await apiRequest<{ request: BorrowRequest }>(
+      `/api/requests/${requestId}/activate`,
+      { method: 'POST', body: '{}' },
+    );
+    return request;
+  },
+
   async requestReturn(requestId: string, _actor: Profile): Promise<BorrowRequest> {
     if (isSupabaseConfigured && supabase) {
       const { data, error } = await supabase.rpc('request_resource_return', {
@@ -694,13 +710,34 @@ export const dataService = {
     registeredUsersCount: number;
   }> {
     if (isSupabaseConfigured && supabase) {
-      const [{ data: resources }, { count: userCount }, { data: txs }, { count: reqCount }] =
-        await Promise.all([
-          supabase.from('resources').select('*'),
-          supabase.from('profiles').select('*', { count: 'exact', head: true }),
-          supabase.from('transactions').select('*'),
-          supabase.from('borrow_requests').select('*', { count: 'exact', head: true }),
-        ]);
+      const [{ data: resources }, { data: rpcStats, error: rpcErr }] = await Promise.all([
+        supabase.from('resources').select('*'),
+        supabase.rpc('get_public_impact_stats'),
+      ]);
+
+      if (!rpcErr && rpcStats) {
+        const stats = rpcStats as {
+          completedTransactionsCount: number;
+          activeBorrowingsCount: number;
+          totalRequestsCount: number;
+          registeredUsersCount: number;
+          completedTransactions: Transaction[];
+        };
+        return {
+          resources: (resources ?? []) as Resource[],
+          completedTransactionsCount: Number(stats.completedTransactionsCount || 0),
+          activeBorrowingsCount: Number(stats.activeBorrowingsCount || 0),
+          totalRequestsCount: Number(stats.totalRequestsCount || 0),
+          completedTransactions: stats.completedTransactions ?? [],
+          registeredUsersCount: Number(stats.registeredUsersCount || 0),
+        };
+      }
+
+      const [{ count: userCount }, { data: txs }, { count: reqCount }] = await Promise.all([
+        supabase.from('profiles').select('*', { count: 'exact', head: true }),
+        supabase.from('transactions').select('*'),
+        supabase.from('borrow_requests').select('*', { count: 'exact', head: true }),
+      ]);
 
       const txList = (txs ?? []) as Transaction[];
       return {
